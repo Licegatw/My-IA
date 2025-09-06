@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Bumblebee Profissional</title>
+  <style>
+    /* Fundo animado sofisticado */
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(270deg, #0f2027, #203a43, #2c5364, #0f2027);
+      background-size: 600% 600%;
+      animation: gradientBG 30s ease infinite;
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+    }
+
+    #chat-container {
+      width: 650px;
+      height: 550px;
+      border-radius: 20px;
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0,0,0,0.7);
+      -webkit-backdrop-filter: blur(15px);
+      backdrop-filter: blur(15px);
+    }
+
+    .message {
+      margin: 10px 0;
+      padding: 14px 20px;
+      border-radius: 25px;
+      max-width: 70%;
+      word-wrap: break-word;
+      font-size: 16px;
+      position: relative;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    .user {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: #fff;
+      align-self: flex-end;
+      text-align: right;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .bot {
+      background: linear-gradient(135deg, #434343, #666666);
+      color: #fff;
+      align-self: flex-start;
+      text-align: left;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    #input-container {
+      width: 650px;
+      margin-top: 15px;
+      display: flex;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      padding: 12px;
+      border-radius: 15px;
+      border: none;
+      font-size: 16px;
+      outline: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5) inset;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 0 25px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #0072ff, #00c6ff);
+    }
+  </style>
+</head>
+<body>
+  <h1>Converse com Bumblebee</h1>
+  <div id="chat-container"></div>
+
+  <div id="input-container">
+    <textarea id="input" placeholder="Digite sua mensagem..."></textarea>
+    <button id="send">Enviar</button>
+  </div>
+
+  <script>
+    const apiUrl = "/api/chat";
+    const chatContainer = document.getElementById("chat-container");
+
+    function addMessage(text, sender) {
+      const div = document.createElement("div");
+      div.classList.add("message", sender);
+      div.textContent = text;
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("input").value.trim();
+      if (!input) return;
+      addMessage(input, "user");
+      document.getElementById("input").value = "";
+
+      addMessage("Bumblebee está digitando...", "bot");
+      const botPlaceholder = chatContainer.lastChild;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "Llama 3.2 1B Instruct",
+            messages: [{ role: "user", content: input }],
+            max_tokens: 150
+          })
+        });
+
+        const data = await response.json();
+        const message = data.message || "Erro: sem resposta";
+        botPlaceholder.textContent = message;
+
+      } catch (err) {
+        console.error(err);
+        botPlaceholder.textContent = "Erro: não foi possível conectar à IA.";
+      }
+    }
+
+    document.getElementById("send").addEventListener("click", sendMessage);
+    document.getElementById("input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
